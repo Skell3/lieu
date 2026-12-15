@@ -1,0 +1,61 @@
+<!doctype html>
+<!--
+  commissions.html — La Salle des Commissions (le hall).
+  Une carte par commission en cours, et les archives en bas.
+  Les cartes sont fabriquées par js/commissions.js à partir de js/commissions-donnees.js.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Salle des Commissions</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/commun.css">
+  <style>
+    .intro { margin: 0; max-width: 640px; font-family: 'Cormorant Garamond', serif; font-size: 24px; line-height: 1.4; }
+
+    /* Les cartes des commissions en cours */
+    .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+    .carte {
+      display: flex; flex-direction: column; gap: 12px; min-height: 200px; padding: 24px;
+      border: 1px solid var(--trait); border-top: 4px solid var(--emeraude);
+      color: var(--sable); text-decoration: none; transition: border-color .2s, background .2s;
+    }
+    .carte:hover { border-color: var(--or); background: rgba(212, 175, 55, 0.08); color: var(--sable); }
+    .carte.fermee { border-top-color: var(--bordeaux); }
+    .carte .etat { font-size: 12px; letter-spacing: .08em; color: var(--emeraude); }
+    .carte.fermee .etat { color: var(--sable); }
+    .carte strong { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 30px; line-height: 1.1; color: var(--or); }
+    .carte .bas { margin-top: auto; font-size: 13px; }
+
+    /* Les archives : une simple liste */
+    .archives { padding-top: 16px; border-top: 1px solid var(--trait); display: flex; flex-direction: column; gap: 8px; }
+    .archives h2 { font-size: 28px; }
+    .ligne-archive { display: flex; flex-wrap: wrap; align-items: baseline; gap: 16px; padding: 12px 0; border-top: 1px solid var(--trait); }
+    .ligne-archive a { flex: 1; font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--sable); text-decoration: none; }
+    .ligne-archive a:hover { color: var(--or); }
+  </style>
+</head>
+<body>
+  <header class="entete">
+    <a class="lien-nav" href="accueil.html">← Accueil</a>
+    <h1>Salle des Commissions</h1>
+    <span class="discret">Travailler par thème</span>
+  </header>
+
+  <main class="contenu">
+    <p class="intro">Des espaces de travail par thème, en dehors des conférences. Chacun a son bureau en visio et sa bibliothèque. Ouverte : tout le monde entre. Fermée : réservée aux membres.</p>
+
+    <section class="grille" id="en-cours" aria-label="Commissions en cours"></section>
+
+    <section class="archives" aria-labelledby="titre-archives">
+      <h2 id="titre-archives">Archives</h2>
+      <p class="discret" style="margin: 0;">Travaux terminés : la bibliothèque reste consultable.</p>
+      <div id="liste-archives"></div>
+    </section>
+  </main>
+
+  <script src="js/commissions-donnees.js"></script>
+  <script src="js/commissions.js"></script>
+</body>
+</html>

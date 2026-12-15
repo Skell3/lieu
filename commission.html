@@ -1,0 +1,131 @@
+<!doctype html>
+<!--
+  commission.html — Une commission : son bureau (visio Jitsi) et sa bibliothèque (liens).
+  Quelle commission ? On la lit dans l'adresse : commission.html?id=demo
+  Tout le remplissage est fait par js/commission.js.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commission</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/commun.css">
+  <style>
+    .etiquette { padding: 4px 10px; font-size: 12px; letter-spacing: .08em; }
+    .etiquette.ouverte { color: var(--emeraude); border: 1px solid var(--emeraude); }
+    .etiquette.fermee { background: var(--bordeaux); }
+    .etiquette.archivee { border: 1px solid var(--sable-doux); }
+
+    /* Message centré (porte fermée, travail terminé, commission introuvable) */
+    .message { max-width: 560px; margin: 64px auto; padding: 0 16px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+    .message p.grand { margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 30px; line-height: 1.3; }
+
+    /* Écran "Qui entre ?" */
+    .entree { max-width: 420px; margin: 48px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 16px; }
+    .entree h2 { font-size: 36px; text-align: center; }
+    .entree form { display: flex; flex-direction: column; gap: 16px; }
+    .erreur { margin: 0; min-height: 20px; font-size: 14px; }
+
+    /* Bureau à gauche, bibliothèque à droite (empilés sur téléphone) */
+    .espace { display: flex; flex-wrap: wrap; gap: 32px; padding: 24px; max-width: 1400px; margin: 0 auto; }
+    .bureau { flex: 3 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+    .biblio { flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+    .bureau h2, .biblio h2 { font-size: 28px; }
+    #visio { height: 62vh; min-height: 380px; border: 1px solid var(--or); }
+    #visio iframe { width: 100%; height: 100%; border: 0; }
+    .visio-attente { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .membres { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .membres li { padding: 4px 12px; border: 1px solid var(--trait); font-size: 13px; }
+
+    /* Filtres et liens de la bibliothèque */
+    .filtres { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filtre { min-height: 36px; padding: 0 12px; font: inherit; font-size: 13px; cursor: pointer; background: transparent; color: var(--sable); border: 1px solid var(--trait); }
+    .filtre[aria-pressed="true"] { background: var(--sable); color: var(--marine); border-color: var(--sable); }
+    .liens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .lien { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--trait); }
+    .lien:hover { border-color: var(--or); }
+    .lien .abrege { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--or); color: var(--or); font-size: 11px; font-weight: 500; }
+    .lien a { color: var(--sable); text-decoration: none; font-size: 15px; }
+    .lien a:hover { color: var(--or); }
+  </style>
+</head>
+<body>
+  <header class="entete">
+    <a class="lien-nav" href="commissions.html">← Commissions</a>
+    <h1 id="titre">Commission</h1>
+    <span class="etiquette" id="etiquette"></span>
+  </header>
+
+  <!-- 1. Commission introuvable (mauvaise adresse) -->
+  <section class="message" id="ecran-introuvable" hidden>
+    <p class="grand">Cette commission n'existe pas.</p>
+    <a class="bouton-or" href="commissions.html">Retour aux commissions</a>
+  </section>
+
+  <!-- 2. Commission fermée : on demande qui entre -->
+  <section class="entree" id="ecran-entree" hidden>
+    <h2>Qui entre ?</h2>
+    <p class="discret" style="margin: 0; text-align: center;">Cette commission est réservée à ses membres.</p>
+    <form id="form-entree">
+      <label>Ton pseudo
+        <input type="text" id="champ-pseudo" autocomplete="nickname" maxlength="40">
+      </label>
+      <p class="erreur" id="erreur-entree" aria-live="polite"></p>
+      <button type="submit" class="bouton-or">Entrer</button>
+    </form>
+  </section>
+
+  <!-- 3. Pas membre : porte close -->
+  <section class="message" id="ecran-refus" hidden>
+    <p class="grand">Cette commission travaille à huis clos.</p>
+    <p class="discret" style="margin: 0;">Le bureau et la bibliothèque sont réservés à ses membres. Demande à un administrateur de t'ajouter.</p>
+    <a class="bouton" href="commissions.html">Retour aux commissions</a>
+  </section>
+
+  <!-- 4. L'espace de travail -->
+  <main class="espace" id="ecran-espace" hidden>
+    <section class="bureau" aria-labelledby="titre-bureau">
+      <h2 id="titre-bureau">Le bureau</h2>
+      <p class="discret" id="description" style="margin: 0;"></p>
+
+      <!-- Bureau actif (commission ouverte ou fermée) -->
+      <div id="bloc-visio">
+        <div id="visio" class="visio-attente">
+          <form id="form-bureau" style="display: flex; flex-direction: column; gap: 12px; width: min(320px, 90%);">
+            <label>Ton pseudo
+              <input type="text" id="champ-pseudo-bureau" autocomplete="nickname" maxlength="40">
+            </label>
+            <p class="erreur" id="erreur-bureau" aria-live="polite"></p>
+            <button type="submit" class="bouton-or">S'installer au bureau</button>
+          </form>
+        </div>
+        <div class="actions" style="margin-top: 12px;">
+          <button type="button" class="bouton bordeaux" id="btn-quitter" hidden>Quitter le bureau</button>
+          <span class="discret" style="align-self: center;">Problème d'affichage ? <a id="lien-direct" href="#" target="_blank" rel="noopener">Ouvrir le bureau dans un nouvel onglet</a></span>
+        </div>
+      </div>
+
+      <!-- Bureau clos (commission archivée) -->
+      <div class="message" id="bloc-archive" hidden style="margin: 24px 0;">
+        <p class="grand">Travail terminé.</p>
+        <p class="discret" style="margin: 0;">Cette commission est archivée : le bureau est clos, la bibliothèque reste consultable.</p>
+      </div>
+
+      <h3 style="font-size: 20px; margin-top: 12px;">Membres</h3>
+      <ul class="membres" id="membres"></ul>
+    </section>
+
+    <aside class="biblio" aria-labelledby="titre-biblio">
+      <h2 id="titre-biblio">Bibliothèque</h2>
+      <div class="filtres" id="filtres" role="group" aria-label="Filtrer par type"></div>
+      <ul class="liens" id="liens"></ul>
+    </aside>
+  </main>
+
+  <script src="js/commissions-donnees.js"></script>
+  <script src="js/commission.js"></script>
+</body>
+</html>

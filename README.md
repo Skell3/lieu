@@ -15,6 +15,9 @@ Pas d'inscription pour l'instant : l'épreuve mène directement à l'accueil.
 | `bibliotheque.html` | Conférences passées (emplacements vides) |
 | `conference.html` + `js/conference.js` | La visio Jitsi + nos règles |
 | `bar.html` + `js/bar.js` | Tables cliquables (pas encore reliées à la visio) |
+| `commissions.html` + `js/commissions.js` | Salle des Commissions : les commissions en cours et les archives |
+| `commission.html` + `js/commission.js` | Une commission : son bureau (visio Jitsi à elle) et sa bibliothèque de liens |
+| `js/commissions-donnees.js` | La liste des commissions, leurs membres et leurs liens (à modifier à la main) |
 | `css/commun.css` | Couleurs et styles partagés |
 | `serveur.js` | Petit serveur pour tester en local (inutile en ligne) |
 
@@ -46,6 +49,8 @@ Faire un appel de **10 minutes à 3 personnes** via le site en ligne.
 ## Modifier les textes
 - Les énigmes : tableau `ENIGMES` en haut de `js/escape.js`.
 - Le nom de la salle visio : `NOM_SALLE` dans `js/conference.js`.
+- Les commissions (thème, accès, membres, liens) : `js/commissions-donnees.js`. On copie un bloc `{ ... }` et on change les textes. Accès possibles : `ouverte`, `fermee` (membres seulement), `archivee` (bureau clos, bibliothèque en lecture seule).
+  Attention : dans la démo, une commission fermée vérifie juste le pseudo tapé. Ce n'est pas une vraie protection : il faudra le serveur (comptes) pour ça.
 - Les textes entre crochets `[…]` sont à remplacer directement dans les pages.
 
 ## Erreurs fréquentes
