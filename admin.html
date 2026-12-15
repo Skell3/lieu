@@ -1,0 +1,111 @@
+<!doctype html>
+<!--
+  admin.html — La page Administration.
+  Pour l'instant : créer un bureau (une commission) et gérer l'accès des bureaux.
+  Plus tard : agenda, annonces, bibliothèque, membres et rôles.
+  Le code est dans js/admin.js.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administration</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/commun.css">
+  <style>
+    .avertissement { padding: 14px 18px; border: 1px solid var(--or); background: rgba(212, 175, 55, 0.1); font-size: 14px; line-height: 1.6; }
+    .bloc { display: flex; flex-direction: column; gap: 16px; }
+    .bloc h2 { font-size: 30px; }
+
+    form.creer { display: flex; flex-direction: column; gap: 14px; max-width: 640px; padding: 20px; border: 1px solid var(--trait); }
+    textarea, select {
+      padding: 10px 14px; font: inherit; background: var(--marine); color: var(--sable); border: 1px solid var(--sable-doux);
+    }
+    select { min-height: 44px; }
+    .choix { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 20px; }
+    .choix legend { font-size: 14px; margin-bottom: 8px; }
+    .choix label { flex-direction: row; align-items: center; gap: 8px; font-size: 15px; }
+    .choix input { width: 18px; height: 18px; accent-color: var(--emeraude); }
+    .erreur, .ok { margin: 0; min-height: 20px; font-size: 14px; }
+    .ok { color: var(--emeraude); }
+
+    /* Le tableau des bureaux */
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th { text-align: left; font-weight: 500; font-size: 13px; letter-spacing: .06em; color: var(--sable-doux); padding: 8px 12px 8px 0; }
+    td { padding: 12px 12px 12px 0; border-top: 1px solid var(--trait); vertical-align: middle; }
+    td .petit { min-height: 40px; padding: 0 14px; font-size: 13px; }
+    .tableau { overflow-x: auto; }
+
+    .a-venir { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .a-venir li { padding: 16px; border: 1px dashed var(--trait); color: var(--sable-doux); font-size: 14px; }
+    .a-venir strong { display: block; color: var(--sable); font-weight: 500; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <header class="entete">
+    <a class="lien-nav" href="accueil.html">← Accueil</a>
+    <h1>Administration</h1>
+    <a class="lien-nav" href="commissions.html">Salle des Commissions →</a>
+  </header>
+
+  <main class="contenu">
+    <p class="avertissement">
+      <strong>Démo sans serveur.</strong> Ce que tu crées ici est enregistré seulement dans ce navigateur, sur cet ordinateur :
+      les autres ne le voient pas. Et pour l'instant, n'importe qui peut ouvrir cette page.
+      La vraie version demandera un compte administrateur et partagera les changements avec tout le monde.
+    </p>
+
+    <!-- 1. Créer un bureau -->
+    <section class="bloc" aria-labelledby="titre-creer">
+      <h2 id="titre-creer">Créer un bureau</h2>
+      <form class="creer" id="form-creer">
+        <label>Thème de la commission
+          <input type="text" id="champ-theme" maxlength="60">
+        </label>
+        <label>Description courte
+          <input type="text" id="champ-description" maxlength="160">
+        </label>
+        <fieldset class="choix">
+          <legend>Accès</legend>
+          <label><input type="radio" name="acces" value="ouverte" checked> Ouverte à tous</label>
+          <label><input type="radio" name="acces" value="fermee"> Fermée (membres seulement)</label>
+        </fieldset>
+        <label>Membres (pseudos séparés par des virgules)
+          <input type="text" id="champ-membres" placeholder="pseudo1, pseudo2">
+        </label>
+        <p class="erreur" id="erreur-creer" aria-live="polite"></p>
+        <button type="submit" class="bouton-or" style="align-self: flex-start;">Créer le bureau</button>
+      </form>
+      <p class="ok" id="message-creer" aria-live="polite"></p>
+    </section>
+
+    <!-- 2. Gérer les bureaux existants -->
+    <section class="bloc" aria-labelledby="titre-bureaux">
+      <h2 id="titre-bureaux">Les bureaux</h2>
+      <div class="tableau">
+        <table>
+          <thead>
+            <tr><th scope="col">Commission</th><th scope="col">Accès</th><th scope="col">Membres</th><th scope="col">Documents</th><th scope="col"><span class="invisible">Actions</span></th></tr>
+          </thead>
+          <tbody id="liste-bureaux"></tbody>
+        </table>
+      </div>
+      <button type="button" class="bouton" id="btn-zero" style="align-self: flex-start;">Effacer tout ce que j'ai ajouté sur cet ordinateur</button>
+    </section>
+
+    <!-- 3. Ce qui viendra avec le serveur -->
+    <section class="bloc" aria-labelledby="titre-venir">
+      <h2 id="titre-venir">Bientôt ici</h2>
+      <ul class="a-venir">
+        <li><strong>Agenda</strong>Ajouter, modifier ou retirer une date.</li>
+        <li><strong>Annonces</strong>Publier, modérer les annonces des visiteurs.</li>
+        <li><strong>Bibliothèque</strong>Ajouter les documents des conférences passées.</li>
+        <li><strong>Membres et rôles</strong>Nommer un administrateur, gérer les comptes.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="js/commissions-donnees.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

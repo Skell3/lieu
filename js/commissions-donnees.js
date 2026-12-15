@@ -56,6 +56,95 @@ const COMMISSIONS = [
   }
 ];
 
+/* ---------------------------------------------------------------
+   LES AJOUTS FAITS DEPUIS LE SITE (démo)
+
+   Pas de serveur : ce qu'on ajoute (un document, un nouveau bureau,
+   un changement d'accès) est rangé dans la mémoire du navigateur
+   (localStorage). Conséquence : c'est visible SEULEMENT sur cet ordinateur,
+   dans ce navigateur. Les autres ne le voient pas.
+   Plus tard, ces fonctions parleront au serveur (PocketBase) à la place.
+
+   Ce qui est rangé :
+   {
+     nouvelles:  [ commissions créées depuis la page Administration ],
+     acces:      { id: 'ouverte' | 'fermee' | 'archivee' },  (accès modifiés)
+     ressources: { id: [ documents ajoutés à cette commission ] }
+   }
+---------------------------------------------------------------- */
+const CLE_STOCKAGE = 'lieu-commissions-demo';
+
+function lireAjouts() {
+  let a = {};
+  try { a = JSON.parse(localStorage.getItem(CLE_STOCKAGE) || '{}') || {}; } catch (e) { a = {}; }
+  // On complète ce qui manque, pour ne jamais avoir "undefined"
+  a.nouvelles = a.nouvelles || [];
+  a.acces = a.acces || {};
+  a.ressources = a.ressources || {};
+  return a;
+}
+
+function ecrireAjouts(a) {
+  try { localStorage.setItem(CLE_STOCKAGE, JSON.stringify(a)); return true; }
+  catch (e) { return false; } // navigation privée : rien n'est gardé
+}
+
+/* La liste complète : celles écrites dans ce fichier + celles créées sur cet ordinateur,
+   avec les accès modifiés et les documents ajoutés. */
+function toutesLesCommissions() {
+  const a = lireAjouts();
+  return COMMISSIONS.concat(a.nouvelles).map(function (c) {
+    const ajoutes = (a.ressources[c.id] || []).map(function (r) {
+      return Object.assign({ local: true }, r); // "local" : ajouté sur cet ordinateur
+    });
+    return Object.assign({}, c, {
+      acces: a.acces[c.id] || c.acces,
+      ressources: c.ressources.concat(ajoutes),
+      locale: a.nouvelles.some(function (n) { return n.id === c.id; })
+    });
+  });
+}
+
+function ajouterRessource(idCommission, ressource) {
+  const a = lireAjouts();
+  a.ressources[idCommission] = (a.ressources[idCommission] || []).concat([ressource]);
+  return ecrireAjouts(a);
+}
+
+/* Crée un identifiant à partir du thème : "Écologie urbaine" → "ecologie-urbaine-k3f9" */
+function fabriquerId(theme) {
+  const base = theme.toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')   // enlève les accents
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    .slice(0, 30) || 'commission';
+  return base + '-' + Date.now().toString(36).slice(-4);
+}
+
+function creerCommission(commission) {
+  const a = lireAjouts();
+  a.nouvelles.push(commission);
+  return ecrireAjouts(a);
+}
+
+function changerAcces(idCommission, acces) {
+  const a = lireAjouts();
+  a.acces[idCommission] = acces;
+  return ecrireAjouts(a);
+}
+
+/* On ne peut supprimer que les commissions créées sur cet ordinateur */
+function supprimerCommission(idCommission) {
+  const a = lireAjouts();
+  a.nouvelles = a.nouvelles.filter(function (n) { return n.id !== idCommission; });
+  delete a.acces[idCommission];
+  delete a.ressources[idCommission];
+  return ecrireAjouts(a);
+}
+
+function effacerTousLesAjouts() {
+  try { localStorage.removeItem(CLE_STOCKAGE); } catch (e) { /* rien */ }
+}
+
 /* Les noms affichés pour chaque type de lien */
 const TYPES_RESSOURCE = {
   doc: { nom: 'Document collaboratif', abrege: 'DOC' },

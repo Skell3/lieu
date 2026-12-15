@@ -6,7 +6,7 @@
 const zoneEnCours = document.getElementById('en-cours');
 const zoneArchives = document.getElementById('liste-archives');
 
-COMMISSIONS.forEach(function (c) {
+toutesLesCommissions().forEach(function (c) {
   // L'adresse de la page d'une commission : commission.html?id=demo
   const adresse = 'commission.html?id=' + encodeURIComponent(c.id);
 

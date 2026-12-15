@@ -50,6 +50,13 @@
     .lien .abrege { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--or); color: var(--or); font-size: 11px; font-weight: 500; }
     .lien a { color: var(--sable); text-decoration: none; font-size: 15px; }
     .lien a:hover { color: var(--or); }
+
+    /* Formulaire d'ajout d'un document */
+    .ajout { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--or); }
+    input[type="url"], select {
+      min-height: 48px; padding: 0 14px; font: inherit;
+      background: var(--marine); color: var(--sable); border: 1px solid var(--sable-doux);
+    }
   </style>
 </head>
 <body>
@@ -119,7 +126,36 @@
     </section>
 
     <aside class="biblio" aria-labelledby="titre-biblio">
-      <h2 id="titre-biblio">Bibliothèque</h2>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+        <h2 id="titre-biblio">Bibliothèque</h2>
+        <button type="button" class="bouton-or" id="btn-ajouter" style="min-height: 40px; padding: 0 16px; font-size: 14px;">+ Ajouter un document</button>
+      </div>
+
+      <!-- Formulaire d'ajout (caché tant qu'on n'a pas cliqué sur le bouton) -->
+      <form class="ajout" id="form-ajout" hidden>
+        <label>Titre
+          <input type="text" id="ajout-titre" maxlength="120">
+        </label>
+        <label>Lien (adresse web)
+          <input type="url" id="ajout-url" placeholder="https://">
+        </label>
+        <label>Type
+          <select id="ajout-type">
+            <option value="doc">Document collaboratif</option>
+            <option value="video">Vidéo</option>
+            <option value="audio">Audio</option>
+            <option value="pdf">PDF</option>
+            <option value="site">Site / article</option>
+          </select>
+        </label>
+        <p class="erreur" id="erreur-ajout" aria-live="polite"></p>
+        <div class="actions">
+          <button type="submit" class="bouton-or">Ajouter</button>
+          <button type="button" class="bouton" id="btn-annuler-ajout">Annuler</button>
+        </div>
+        <p class="discret" style="margin: 0;">Démo : le document n'est enregistré que sur cet ordinateur.</p>
+      </form>
+
       <div class="filtres" id="filtres" role="group" aria-label="Filtrer par type"></div>
       <ul class="liens" id="liens"></ul>
     </aside>
